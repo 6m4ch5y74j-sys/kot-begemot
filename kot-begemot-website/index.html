@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>кот Бегемот — литературный помощник без ИИ</title>
+  <meta name="description" content="AI-free literary text inspector in the voice of Begemot the cat: counts, clichés, tropes, rhythm, overall formal review, and colour markup for Russian and English texts.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2359391e'/%3E%3Cpath d='M16 26 L14 12 L25 20 Q32 18 39 20 L50 12 L48 26 Q52 34 48 42 Q45 52 32 52 Q19 52 16 42 Q12 34 16 26 Z' fill='%23efe2c4'/%3E%3Ccircle cx='25' cy='34' r='2.5' fill='%2359391e'/%3E%3Ccircle cx='39' cy='34' r='2.5' fill='%2359391e'/%3E%3Cpath d='M30 40 L34 40 L32 43 Z' fill='%23a52a1e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="dust-layer" id="dustLayer"></div>
+<div class="page">
+  <header class="masthead">
+    <div class="cat-frame">
+      <img src="assets/begemot.jpg" alt="кот Бегемот">
+      <svg class="cat-tail" viewBox="0 0 44 96" aria-hidden="true">
+        <path d="M22 94 C8 74 6 48 22 34 C34 24 36 14 28 4" fill="none" stroke="#1d140d" stroke-width="11" stroke-linecap="round"/>
+        <path d="M22 94 C10 74 9 50 23 36 C33 26 35 16 28 6" fill="none" stroke="#5b4028" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+      </svg>
+      <div class="no-ai-sign" data-i18n="noAiSign">ЗДЕСЬ НЕ РАБОТАЕТ ИИ</div>
+      <div class="no-ai-hint" data-i18n="noAiHint"></div>
+    </div>
+    <div class="masthead-text">
+      <h1 class="title"><span class="title-emblem">
+        <svg class="gold-rosette" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 L19 10 L28 7 L23 15 L31 19 L22 21 L24 30 L16 25 L8 30 L10 21 L1 19 L9 15 L4 7 L13 10 Z" fill="currentColor" opacity=".85"/></svg>
+        <span id="titleEl">кот Бегемот</span>
+        <svg class="gold-rosette" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1 L19 10 L28 7 L23 15 L31 19 L22 21 L24 30 L16 25 L8 30 L10 21 L1 19 L9 15 L4 7 L13 10 Z" fill="currentColor" opacity=".85"/></svg>
+      </span></h1>
+      <p class="subtitle" data-i18n="subtitle"></p>
+      <div class="top-controls">
+        <div class="lang-switch">
+          <button type="button" id="btnRu" class="active">РУС</button>
+          <button type="button" id="btnEn">ENG</button>
+        </div>
+        <label class="lang-select-wrap"><span data-i18n="langOverride"></span>
+          <select id="langSelect">
+            <option value="">auto</option>
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+          </select>
+        </label>
+        <svg class="header-flame" viewBox="0 0 20 32" aria-hidden="true">
+          <path d="M10 1 C15 9 18 15 15 22 C13 27 7 28 5 22 C3 15 6 9 10 1 Z" fill="#e89224" stroke="#a95c12" stroke-width="1"/>
+          <path d="M10 11 C12 15 13 19 11 22 C9 24 8 21 8 18 Z" fill="#ffdf84"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <section class="editor-section">
+    <div class="section-head">
+      <span class="editor-label" data-i18n="editorLabel"></span>
+      <div class="head-right">
+        <span class="lang-badge" id="langBadgeEl" hidden></span>
+        <button type="button" class="btn btn-quiet" id="clearBtn" data-i18n="clearBtn"></button>
+        <button type="button" class="btn btn-gold" id="analyzeBtn" data-i18n="analyzeBtn"></button>
+      </div>
+    </div>
+    <div class="editor" id="editorEl" contenteditable="true" spellcheck="false"
+      data-i18n="placeholder" data-i18n-attr="placeholder"></div>
+    <div class="status-line" id="statusEl" hidden></div>
+  </section>
+
+  <section class="import-section">
+    <div class="import-box">
+      <div>
+        <span class="block-title" data-i18n="uploadDocx"></span>
+        <p class="note" data-i18n="uploadHint"></p>
+      </div>
+      <label class="file-label">
+        <input type="file" id="docxInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        <span class="btn btn-gold import-btn">
+          <svg class="import-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 2.5h6.5L16 7v10.5H5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M11.5 2.5V7H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M7.5 11h5M7.5 13.5h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          .docx
+        </span>
+      </label>
+    </div>
+  </section>
+
+  <section class="metrics-section" id="metricsEl" hidden>
+    <h2 class="metrics-caption" id="overviewCaptionEl"></h2>
+    <div class="metrics-row">
+      <div class="metric">
+        <div class="metric-title" data-i18n="words"></div>
+        <div class="big-num" id="wordCountEl">0</div>
+        <div class="word-detail">
+          <div><span data-i18n="charsWith"></span>: <b id="charsWithEl">0</b></div>
+          <div><span data-i18n="charsWithout"></span>: <b id="charsWithoutEl">0</b></div>
+        </div>
+      </div>
+      <div class="metric">
+        <div class="metric-title" data-i18n="clicheRepDensity"></div>
+        <div class="ring-wrap" id="ringCtn"></div>
+        <div class="metric-note" id="ringNoteEl"></div>
+      </div>
+      <div class="metric">
+        <div class="metric-title" data-i18n="tropeDensity"></div>
+        <div id="barCtn" style="width:100%"></div>
+        <div class="metric-note" id="barNoteEl"></div>
+      </div>
+      <div class="metric">
+        <div class="metric-title" data-i18n="mistakes"></div>
+        <div class="big-num mistake-num" id="mistakeCountEl">0</div>
+        <div class="mistake-break" id="mistakeBreakdownEl"></div>
+      </div>
+      <div class="metric">
+        <div class="metric-title" data-i18n="rhythm"></div>
+        <div id="rhythmCtn" style="width:100%"></div>
+      </div>
+      <div class="metric">
+        <div class="metric-title" data-i18n="overall"></div>
+        <div id="candlesCtn" style="width:100%"></div>
+      </div>
+    </div>
+    <div class="legend-row" id="legendCtn"></div>
+  </section>
+
+  <section class="commentary-section" id="commentarySectionEl" hidden>
+    <div class="commentary-card">
+      <p class="comment-line" id="commentOverallEl"></p>
+      <p class="comment-line" id="commentRhythmEl"></p>
+      <p class="comment-line" id="commentTropesEl"></p>
+      <p class="comment-line" id="commentClichesEl"></p>
+      <p class="comment-line" id="commentAdviceEl"></p>
+      <p class="source-note" data-i18n="sourceNote"></p>
+    </div>
+    <div class="stamp-zone" id="stampZoneEl" hidden>
+      <div class="stamp-hint" id="stampHintEl" data-i18n="stampHint"></div>
+      <div class="stamp-tool" id="stampToolEl" aria-hidden="true">
+        <svg viewBox="0 0 118 160" width="118" height="160">
+          <rect x="18" y="6" width="82" height="44" rx="18" fill="#6a4120" stroke="#3a2312" stroke-width="3"/>
+          <ellipse cx="59" cy="27" rx="26" ry="12" fill="#87582f" opacity=".65"/>
+          <rect x="45" y="48" width="28" height="48" rx="5" fill="#7c4d27" stroke="#3a2312" stroke-width="2.5"/>
+          <rect x="38" y="88" width="42" height="16" rx="3" fill="#c79a49" stroke="#5c3b19" stroke-width="2"/>
+          <path d="M12 104 L106 104 L98 148 Q59 158 20 148 Z" fill="#5b361b" stroke="#2d1a0c" stroke-width="3"/>
+          <path d="M18 142 Q59 153 100 142 L98 148 Q59 158 20 148 Z" fill="#a52a1e"/>
+          <path d="M26 113 L92 113" stroke="#b6862c" stroke-width="2" opacity=".8"/>
+        </svg>
+      </div>
+      <div class="stamp-mark" id="stampMarkEl" aria-hidden="true" title="Неразборчивая печать">
+        <svg viewBox="0 0 168 168" width="168" height="168">
+          <circle cx="84" cy="84" r="72" fill="none" stroke="#a52a1e" stroke-width="4" opacity=".9"/>
+          <circle cx="84" cy="84" r="63" fill="none" stroke="#a52a1e" stroke-width="1.6" opacity=".85" stroke-dasharray="3 3"/>
+          <circle cx="84" cy="84" r="52" fill="none" stroke="#a52a1e" stroke-width="2" opacity=".8"/>
+          <path d="M40 62 C44 54 46 69 51 61 C54 55 57 67 61 59 C64 53 67 68 71 61 C75 55 78 65 82 59 C86 52 89 67 93 60 C97 54 100 66 104 60 C108 55 111 64 116 59 C120 55 123 63 127 61" fill="none" stroke="#a52a1e" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M37 79 C41 75 44 85 48 77 C52 71 55 87 59 78 C63 73 66 82 70 76 C74 70 78 86 82 78 C86 73 89 81 93 76 C97 71 101 84 105 77 C109 72 113 83 117 77 C121 73 124 80 129 78" fill="none" stroke="#a52a1e" stroke-width="2.9" stroke-linecap="round"/>
+          <path d="M43 95 C47 90 50 102 54 94 C58 88 61 101 65 93 C69 89 73 100 77 93 C81 88 84 98 88 92 C92 86 96 100 100 93 C104 89 108 98 112 92 C116 88 120 96 124 93" fill="none" stroke="#a52a1e" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M53 111 C56 106 60 117 64 110 C68 105 71 114 75 109 C79 105 82 115 86 109 C90 105 94 114 98 109 C102 104 106 113 110 109 C113 106 116 111 119 110" fill="none" stroke="#a52a1e" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M47 52 l2 4 M99 51 l3 -3 M122 102 l2 3 M58 120 l3 -2" fill="none" stroke="#a52a1e" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+          <path d="M62 124 Q84 131 106 124" fill="none" stroke="#a52a1e" stroke-width="2" stroke-linecap="round"/>
+          <path d="M22 50 L26 54 M146 50 L142 54 M22 118 L26 114 M146 118 L142 114" stroke="#a52a1e" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <button type="button" class="btn btn-quiet" id="resetStampBtn" data-i18n="resetStamp" hidden></button>
+    </div>
+  </section>
+</div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/lexicons.js"></script>
+  <script src="js/commentary.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/importers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
